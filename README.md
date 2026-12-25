@@ -1,20 +1,43 @@
-# Portfolio 3D 09 — Aurora Mesh
+# Portfolio Demo 09 — Imran Studio (Luxury Fashion E-Commerce Redesign)
 
-Serial **09** of 10 creative 3D animated portfolio demos, created after live portfolio research (award sites, Bangladesh examples, social/YouTube tactics). Published so each demo can be opened and checked one by one.
+Serial **09**. This is a complete redesign that **replaces the previous same-template version** of this serial. Local only — not published by this task.
 
-## Demo details
-- **Demo person:** Imran Hossain — Digital Marketer, Dhaka, Bangladesh *(fictional demo details)*
-- **Concept:** Aurora Mesh · animated 3D canvas scene (`aurora`), orbit rings, pointer parallax, 3D tilt cards, scroll reveal
-- **Palette:** background `#07131f`, accent `#34d399`, accent 2 `#38bdf8`
-- **Sections:** Hero with availability + WhatsApp CTA, stats, selected work (problem → outcome), services, 4-step process, FAQ, final CTA, sticky mobile WhatsApp/Work bar
-- **Rules built in:** mobile-first, no loader, no fake proof (all outcomes labelled demo), reduced-motion support, 48px tap targets, no external images/fonts to slow mobile data
+## NEW concept
+Digital marketer **Imran Hossain, Dhaka**, reframed as a luxury fashion e-commerce shop: **"Imran Studio"**. Campaign packages are sold like couture pieces — you filter the collection, add pieces to a bag, and check out over WhatsApp. All names, packages, prices (demo ৳), results and testimonials are fictional and labelled **DEMO**.
 
-## Run / check
-Open `index.html` in any browser, or use the GitHub Pages link for this repo. Test at phone width first, then desktop.
+## Platform / vibe
+Single self-contained `index.html`. Ivory / black / gold, elegant serif display (system Georgia — no external fonts), top announcement bar, editorial spacing, hairline gold rules. No external assets, fonts or images: CSS + inline SVG-free swatches + canvas only.
 
-## Make it a real client portfolio
-1. Replace demo name, role, city, photo, services, projects and outcomes with real, permitted details.
-2. Replace the WhatsApp placeholder with the client's real `wa.me` link with a prefilled message.
-3. Add real testimonials/logos only with permission; label concept work as concept.
-4. Set domain, SEO title/description, OG share image, analytics and Search Console.
-5. QA: every button/form, slow 4G, Bangla text if used, contrast, keyboard focus, share preview in WhatsApp/Facebook.
+## 3D scene
+Genuine animated 3D hero, custom canvas 3D projection (no library needed, so nothing to fail loading): a **faceted, lit gold gem** (table / crown / pavilion faces, painter-sorted, per-face lighting from a fixed light source) rotating and bobbing on a **product pedestal**, with a caustic glow, specular glint, twinkling sparkles, soft shadow, a reflective floor ellipse and a mirrored gem reflection. Pointer move adds parallax tilt. The hero visual fills its panel on desktop and phone (clamp height, no clipping/gap).
+
+- **DPR capped at 2** for crisp high-resolution rendering without GPU/battery waste.
+- Fewer sparkle particles on small screens (<600px).
+- `prefers-reduced-motion`: one static lit frame, no animation.
+- Pauses when off-screen (IntersectionObserver); resizes via ResizeObserver.
+- Graceful fallback: if canvas is unavailable the caption and layout still read cleanly.
+
+## Modules
+- Announcement bar + sticky header with live bag count
+- 3D gem hero + demo stat strip
+- **Collection shop**: filter buttons (All / Ads / Funnel / Content) filter 6 package cards in JS; each card has category, features, demo ৳ price + struck-through price
+- **Cart**: Add button → count updates → cart drawer/summary panel lists items, remove per item, demo total, WhatsApp checkout link pre-filled with the bag summary
+- Editorial lookbook horizontal scroll-snap strip (4 campaign "looks")
+- Atelier process (Fitting / Tailoring / Finishing), demo testimonials, studio notes
+- Newsletter form (validated, demo — nothing sent/stored) + WhatsApp CTA
+- Footer with DEMO labelling; sticky mobile CTA bar (View bag + WhatsApp)
+
+## Interaction
+Filter, add/remove cart items, drawer open/close (scrim, ✕, Escape), live total, newsletter validation, lookbook swipe, 3D pointer parallax.
+
+## Phone rules
+Viewport meta; no horizontal overflow/clipping at 360–390px (`overflow-x:hidden`, fluid wrap, 1-column grid → 2 → 3); 16px+ body; 48px+ tap targets (filters, Add, close, sticky CTA 56px); sticky mobile CTA; `prefers-reduced-motion` respected; canvas DPR capped at 2 with fewer particles on small screens.
+
+## Replace-demo checklist
+- [ ] Real name, photo/branding and studio details
+- [ ] Real packages, features and prices (remove DEMO price labels)
+- [ ] Real results/testimonials (remove demo stats)
+- [ ] WhatsApp placeholder `8801000000000` → real number (all links + checkout)
+- [ ] Newsletter form → real provider endpoint
+- [ ] Remove DEMO badges/copy; add real checkout/payment if selling for real
+- [ ] Meta title/description + social preview image
