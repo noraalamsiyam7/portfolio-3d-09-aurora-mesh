@@ -1,6 +1,6 @@
 # Portfolio Demo 09 — Imran Studio (Luxury Fashion E-Commerce Redesign)
 
-Serial **09**. This is a complete redesign that **replaces the previous same-template version** of this serial. Local only — not published by this task.
+Serial **09**. This is a complete redesign that **replaces the previous same-template version** of this serial.
 
 ## NEW concept
 Digital marketer **Imran Hossain, Dhaka**, reframed as a luxury fashion e-commerce shop: **"Imran Studio"**. Campaign packages are sold like couture pieces — you filter the collection, add pieces to a bag, and check out over WhatsApp. All names, packages, prices (demo ৳), results and testimonials are fictional and labelled **DEMO**.
@@ -32,6 +32,9 @@ Filter, add/remove cart items, drawer open/close (scrim, ✕, Escape), live tota
 
 ## Phone rules
 Viewport meta; no horizontal overflow/clipping at 360–390px (`overflow-x:hidden`, fluid wrap, 1-column grid → 2 → 3); 16px+ body; 48px+ tap targets (filters, Add, close, sticky CTA 56px); sticky mobile CTA; `prefers-reduced-motion` respected; canvas DPR capped at 2 with fewer particles on small screens.
+
+## Signature wow moment (masterpiece pass)
+**Drag the gem, fly to the bag.** The hero gem can be grabbed and spun (mouse/touch, horizontal drag so page scroll still works) with flick inertia, vertical tilt and a fading **sparkle trail** under the finger. Tapping *Add to bag* launches a gold ◆ in an arc from the card's swatch into the visible bag button (sticky bar on phone, header on desktop), shedding sparkle crumbs; the bag pops on landing and only then the drawer opens. Reduced-motion: no spin/trail/flight, drawer opens instantly as before; canvas pauses off-screen/tab-hidden.
 
 ## Replace-demo checklist
 - [ ] Real name, photo/branding and studio details

@@ -128,6 +128,17 @@ footer .logo{color:#f5e9cf}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}
 }
+
+/* WOW 09: drag-rotate gem, sparkle trail, fly-to-bag */
+#gemCanvas{touch-action:pan-y;cursor:grab}
+#gemCanvas:active{cursor:grabbing}
+.heroart .draghint{position:absolute;top:26px;left:0;right:0;text-align:center;font-family:Arial,sans-serif;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(245,233,207,.85);pointer-events:none;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.fly-gem{position:fixed;z-index:90;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none;display:grid;place-items:center;font-size:34px;color:#e9c979;
+ text-shadow:0 0 18px rgba(233,201,121,.95),0 6px 18px rgba(0,0,0,.45);will-change:transform,opacity}
+.cartbtn.bag-pop,.stickycta .bag.bag-pop{animation:bagPop .55s cubic-bezier(.2,1.8,.35,1)}
+@keyframes bagPop{35%{transform:scale(1.14) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.fly-gem{display:none}.cartbtn.bag-pop,.stickycta .bag.bag-pop{animation:none}}
+
 </style>
 </head>
 <body>
@@ -149,7 +160,7 @@ footer .logo{color:#f5e9cf}
 <a class="btn dark" href="#shop">Shop the collection</a>
 <a class="btn ghost" href="https://wa.me/8801000000000?text=Hello%20Imran%20Studio%20(DEMO)" target="_blank" rel="noopener">WhatsApp (placeholder)</a>
 </div>
-<div class="heroart"><canvas id="gemCanvas" role="img" aria-label="Animated 3D faceted gold gem rotating on a product pedestal with reflections"></canvas><div class="caption"><div class="big">“Attention is the new silk.”</div><p>Autumn Campaign Edit · Demo Look 01</p></div></div>
+<div class="heroart"><canvas id="gemCanvas" role="img" aria-label="Animated 3D faceted gold gem rotating on a product pedestal with reflections"></canvas><div class="draghint" aria-hidden="true">Drag the gem · it keeps spinning</div><div class="caption"><div class="big">“Attention is the new silk.”</div><p>Autumn Campaign Edit · Demo Look 01</p></div></div>
 <div class="stats">
 <div class="stat"><b>120+</b><span>Demo campaigns</span></div>
 <div class="stat"><b>3.8×</b><span>Demo avg. ROAS</span></div>
@@ -311,7 +322,7 @@ grid.addEventListener("click",function(e){
  cart.push(btn.dataset.add);renderCart();
  var old=btn.textContent;btn.textContent="Added ✓";
  setTimeout(function(){btn.textContent=old;},1200);
- openDrawer();
+ if(window.__flyToBag&&window.__flyToBag(btn))setTimeout(openDrawer,760);else openDrawer();
 });
 function openDrawer(){
  byId("drawer").classList.add("open");byId("scrim").classList.add("open");
@@ -345,6 +356,7 @@ var cv=document.getElementById("gemCanvas");if(!cv||!cv.getContext)return;
 var ctx=cv.getContext("2d");
 var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var W=0,H=0,dpr=1,raf=0,visible=true,tiltX=0,tiltY=0,t0=performance.now();
+var dragAy=0,dragAx=0,velAy=0,dragging=false,lastPX=0,lastPY=0,trail=[];
 var N=8,girdle=[],table=[],faces=[],i;
 for(i=0;i<N;i++){var a=i/N*Math.PI*2;
  girdle.push([Math.cos(a),0.18,Math.sin(a)]);
@@ -411,7 +423,9 @@ function draw(t){
  if(!W)return;
  var cx=W/2,floorY=H*0.78,s=Math.min(W,H)*0.30;
  var bob=reduced?0:Math.sin(t*1.4)*H*0.012;
- var cy=H*0.40+bob,ay=t*0.55+tiltY,ax=0.42+Math.sin(t*0.7)*0.07+tiltX;
+ var cy=H*0.40+bob;
+ if(!dragging&&!reduced){dragAy+=velAy;velAy*=0.96;dragAx+=(0-dragAx)*0.02;}
+ var ay=t*0.55+tiltY+dragAy,ax=Math.max(-0.5,Math.min(1.25,0.42+Math.sin(t*0.7)*0.07+tiltX+dragAx));
  var bg=ctx.createRadialGradient(cx,H*0.38,10,cx,H*0.45,Math.max(W,H)*0.75);
  bg.addColorStop(0,"#4a3a1e");bg.addColorStop(0.5,"#241c10");bg.addColorStop(1,"#120f0a");
  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
@@ -455,15 +469,38 @@ function draw(t){
  var gl=ctx.createRadialGradient(gx,gy,1,gx,gy,gr*2.4);
  gl.addColorStop(0,"rgba(255,255,246,0.95)");gl.addColorStop(0.35,"rgba(255,230,170,0.35)");gl.addColorStop(1,"rgba(255,230,170,0)");
  ctx.fillStyle=gl;ctx.beginPath();ctx.arc(gx,gy,gr*2.4,0,6.29);ctx.fill();
+ /* sparkle trail left by the dragging finger/cursor */
+ trail=trail.filter(function(q){return t-q.born<0.9;});
+ trail.forEach(function(q){
+  var age=(t-q.born)/0.9,sz=(1-age)*(W<600?9:13)+2;
+  ctx.save();ctx.translate(q.x,q.y-age*26);ctx.rotate(age*1.8);
+  ctx.fillStyle="rgba(255,238,196,"+(0.95*(1-age))+")";
+  ctx.beginPath();ctx.moveTo(0,-sz);ctx.quadraticCurveTo(0,0,sz,0);ctx.quadraticCurveTo(0,0,0,sz);
+  ctx.quadraticCurveTo(0,0,-sz,0);ctx.quadraticCurveTo(0,0,0,-sz);ctx.fill();ctx.restore();
+ });
 }
 function frame(now){
  if(!visible){raf=0;return;}
  draw((now-t0)/1000);raf=requestAnimationFrame(frame);
 }
+cv.addEventListener("pointerdown",function(e){
+ if(reduced)return;dragging=true;lastPX=e.clientX;lastPY=e.clientY;velAy=0;
+ try{cv.setPointerCapture(e.pointerId);}catch(err){}
+});
 cv.addEventListener("pointermove",function(e){
  var r=cv.getBoundingClientRect();
  tiltY=((e.clientX-r.left)/r.width-0.5)*0.5;
  tiltX=((e.clientY-r.top)/r.height-0.5)*0.25;
+ if(dragging&&!reduced){
+  var dx=e.clientX-lastPX,dy=e.clientY-lastPY;lastPX=e.clientX;lastPY=e.clientY;
+  dragAy+=dx*0.011;velAy=dx*0.011;dragAx=Math.max(-0.75,Math.min(0.75,dragAx+dy*0.005));
+  if(trail.length<70)trail.push({x:e.clientX-r.left,y:e.clientY-r.top,born:(performance.now()-t0)/1000});
+ }
+});
+["pointerup","pointercancel"].forEach(function(ev){cv.addEventListener(ev,function(){dragging=false;});});
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}
+ else if(visible&&!reduced&&!raf)raf=requestAnimationFrame(frame);
 });
 if("IntersectionObserver" in window){
  new IntersectionObserver(function(en){
@@ -475,6 +512,50 @@ if("ResizeObserver" in window)new ResizeObserver(resize).observe(cv);
 window.addEventListener("resize",resize);
 resize();
 if(!reduced)raf=requestAnimationFrame(frame);
+})();
+</script>
+<script>
+/* WOW 09 — fly-to-bag: a gold gem arcs from the tapped card (or its swatch
+   monogram) into the visible bag button (header on desktop, sticky bar on
+   phone), trailing sparkles; the bag pops on landing, then the drawer opens.
+   Returns false under reduced-motion so the drawer opens instantly as before. */
+(function(){
+"use strict";
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+window.__flyToBag=function(btn){
+ if(reduced||!btn.animate)return false;
+ var card=btn.closest(".card"),src=(card&&card.querySelector(".swatch"))||btn;
+ var a=src.getBoundingClientRect();
+ var targets=[document.getElementById("openCartMobile"),document.getElementById("openCart")];
+ var bag=null;
+ for(var i=0;i<targets.length;i++){var r=targets[i]&&targets[i].getBoundingClientRect();
+  if(r&&r.width&&r.bottom>0&&r.top<innerHeight){bag=targets[i];break;}}
+ if(!bag)return false;
+ var b=bag.getBoundingClientRect();
+ var x0=a.left+a.width/2,y0=a.top+Math.min(a.height/2,90),x1=b.left+b.width/2,y1=b.top+b.height/2;
+ var gem=document.createElement("div");gem.className="fly-gem";gem.textContent="◆";gem.setAttribute("aria-hidden","true");
+ gem.style.left=x0+"px";gem.style.top=y0+"px";document.body.appendChild(gem);
+ var mx=(x0+x1)/2,my=Math.min(y0,y1)-Math.max(90,Math.abs(y1-y0)*0.35);
+ var frames=[],steps=22;
+ for(var s=0;s<=steps;s++){var u=s/steps,v=1-u;
+  var x=v*v*x0+2*v*u*mx+u*u*x1,y=v*v*y0+2*v*u*my+u*u*y1;
+  frames.push({transform:"translate("+(x-x0)+"px,"+(y-y0)+"px) rotate("+(u*340)+"deg) scale("+(1.25-u*0.95)+")",opacity:u>0.92?0:1,offset:u});
+ }
+ var anim=gem.animate(frames,{duration:760,easing:"cubic-bezier(.3,.7,.3,1)"});
+ /* sparkle crumbs along the arc */
+ var crumbs=setInterval(function(){
+  if(document.hidden)return;
+  var gr=gem.getBoundingClientRect(),c=document.createElement("div");
+  c.className="fly-gem";c.textContent="✦";c.style.fontSize="16px";
+  c.style.left=(gr.left+gr.width/2)+"px";c.style.top=(gr.top+gr.height/2)+"px";
+  document.body.appendChild(c);
+  c.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(Math.random()*36-18)+"px,26px) scale(.2)",opacity:0}],{duration:520,easing:"ease-out"}).onfinish=function(){c.remove();};
+ },70);
+ anim.onfinish=function(){clearInterval(crumbs);gem.remove();
+  bag.classList.remove("bag-pop");void bag.offsetWidth;bag.classList.add("bag-pop");};
+ anim.oncancel=function(){clearInterval(crumbs);gem.remove();};
+ return true;
+};
 })();
 </script>
 </body>
